@@ -12,6 +12,7 @@ export const AirCam = React.forwardRef(({ status }, ref) => {
         <li><b>1 dedo:</b> desenhar</li>
         <li><b>2 dedos:</b> mover sem desenhar</li>
         <li><b>Palma aberta (1s):</b> limpar</li>
+        <li><b>Joinha 👍 (1s):</b> próxima</li>
       </ul>
     </div>
   );
