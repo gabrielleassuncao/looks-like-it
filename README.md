@@ -10,8 +10,10 @@ Jogo de desenho em várias rodadas: o jogo pede um objeto, você desenha em 20 s
 - Rayara Sousa Carvalho
 
 ---
+> 🎬 **Vídeo demonstrativo:** 
 
-> 🎬 **Vídeo demonstrativo:** [▶️ Assistir ao vídeo demonstrativo](src/video/demonstracao.mp4?raw=true)
+https://github.com/user-attachments/assets/b7123972-28aa-46c9-9104-65307ce32f4e
+
 
 ## Telas do jogo
 
