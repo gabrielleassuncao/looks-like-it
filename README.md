@@ -10,7 +10,7 @@ Jogo de desenho em várias rodadas: o jogo pede um objeto, você desenha em 20 s
 - Rayara Sousa Carvalho
 ---
 
-> 🎬 **Vídeo demonstrativo:** [▶️ Assistir ao vídeo demonstrativo](video/demonstracao.mp4?raw=true)
+> 🎬 **Vídeo demonstrativo:** [▶️ Assistir ao vídeo demonstrativo](src/video/demonstracao.mp4?raw=true)
 
 <video width="100%" controls>
   <source src="src/video/demonstracao.mp4?raw=true" type="video/mp4">
