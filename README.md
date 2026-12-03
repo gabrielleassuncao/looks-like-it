@@ -24,12 +24,12 @@ Jogo de desenho em várias rodadas: o jogo pede um objeto, você desenha em 20 s
 </p>
 
 <p align="center">
-  <img src="imgs/TeladoJogo.png" alt="Tela de uma rodada do jogo" width="720"><br>
+  <img src="src/imgs/TeladoJogo.png" alt="Tela de uma rodada do jogo" width="720"><br>
   <em>Rodada: o jogo pede um desenho e o tempo corre</em>
 </p>
 
 <p align="center">
-  <img src="imgs/TelaFinal.png" alt="Tela de resultado" width="720"><br>
+  <img src="src/imgs/TelaFinal.png" alt="Tela de resultado" width="720"><br>
   <em>Tela de resultado com a pontuação</em>
 </p>
 
