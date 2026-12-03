@@ -8,13 +8,10 @@ Jogo de desenho em várias rodadas: o jogo pede um objeto, você desenha em 20 s
 - Gabriela Ribeiro Batista
 - Gabrielle do Carmo Assunção
 - Rayara Sousa Carvalho
+
 ---
 
 > 🎬 **Vídeo demonstrativo:** [▶️ Assistir ao vídeo demonstrativo](src/video/demonstracao.mp4?raw=true)
-
-<video width="100%" controls>
-  <source src="src/video/demonstracao.mp4?raw=true" type="video/mp4">
-</video>
 
 ## Telas do jogo
 
@@ -41,10 +38,9 @@ Jogo de desenho em várias rodadas: o jogo pede um objeto, você desenha em 20 s
 - [Desenhar no ar com a webcam](#desenhar-no-ar-com-a-webcam)
 - [Como o modelo foi treinado](#como-o-modelo-foi-treinado)
 - [Treinar de novo ou trocar as categorias](#treinar-de-novo-ou-trocar-as-categorias)
-- [Estrutura do projeto](#estrutura-do-projeto)
+- [Estrutura do repositório](#estrutura-do-repositório)
 - [Problemas comuns](#problemas-comuns)
-- [Equipe](#equipe)
-- [Créditos e licença](#créditos-e-licença)
+- [Retorno do Feedback](#retorno-do-feedback)
 
 ## Como o jogo funciona
 
@@ -62,11 +58,13 @@ Jogo de desenho em várias rodadas: o jogo pede um objeto, você desenha em 20 s
 |---|---|
 | Interface | React 16, React Router 5, Bootstrap 4, Sass |
 | Reconhecimento do desenho | TensorFlow.js 4.22 (rede neural convolucional rodando no navegador) |
-| Desenho no ar | MediaPipe Hands (arquivos locais em `public/mediapipe`) |
+| Desenho no ar | MediaPipe Hands (arquivos locais em `src/public/mediapipe`) |
 | Animações e sons | Typed.js, Tone.js |
 | Treino do modelo | Python, TensorFlow/Keras, OpenCV, dados do Quick, Draw! |
 
 ## Instalação
+
+O código do jogo fica na pasta **`src/`** deste repositório. Todos os comandos `npm` precisam ser rodados dentro dela.
 
 ### Pré-requisitos
 
@@ -79,9 +77,9 @@ Não precisa de Python para **jogar**. O Python só é usado para treinar o mode
 ### Passo a passo
 
 ```bash
-# 1. Baixe o projeto
-git clone https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git
-cd SEU-REPOSITORIO
+# 1. Baixe o projeto e entre na pasta do código
+git clone https://github.com/ICEI-PUC-Minas-PPC-CC/vcrm-project-projeto-group-2.git
+cd vcrm-project-projeto-group-2/src
 
 # 2. Instale as dependências
 npm install
@@ -100,12 +98,14 @@ npm install --legacy-peer-deps
 
 ### Outros comandos
 
+Rode sempre dentro da pasta `src/`.
+
 | Comando | O que faz |
 |---|---|
 | `npm start` | Roda o jogo em modo de desenvolvimento |
-| `npm run build` | Gera a versão final na pasta `build/` |
+| `npm run build` | Gera a versão final na pasta `src/build/` |
 | `npm test` | Roda os testes de interface |
-| `npm run deploy` | Publica a pasta `build/` no GitHub Pages (precisa do repositório configurado) |
+| `npm run deploy` | Publica a pasta `build/` no GitHub Pages (confira o campo `homepage` do `package.json` antes) |
 
 ## Desenhar no ar com a webcam
 
@@ -119,7 +119,7 @@ O jogo pode ser jogado com a webcam no lugar do mouse. Permita o acesso à câme
 
 O quadrado verde na imagem da câmera mostra a área que corresponde ao quadro de desenho. O tempo da rodada só começa a contar depois que a câmera está pronta.
 
-Os arquivos do MediaPipe ficam em `public/mediapipe/`, então o rastreamento de mão não depende de um CDN externo. **Não apague essa pasta.**
+Os arquivos do MediaPipe ficam em `src/public/mediapipe/`, então o rastreamento de mão não depende de um CDN externo. **Não apague essa pasta.**
 
 ## Como o modelo foi treinado
 
@@ -140,13 +140,13 @@ Entrada 28×28×1
 
 ## Treinar de novo ou trocar as categorias
 
-Tudo fica na pasta `treino/`. Este passo é opcional: o modelo já treinado está em `public/assets/models/`.
+Todos os caminhos desta seção são relativos à pasta **`src/`** do repositório. O script de treino fica em `src/treino/`. Este passo é opcional: o modelo já treinado está em `src/public/assets/models/`.
 
 1. Instale o **Python 3.12** (versões muito novas do Python ainda não têm TensorFlow disponível).
 2. Crie um ambiente virtual e instale as dependências:
 
    ```bash
-   cd treino
+   cd src/treino
    py -3.12 -m venv .venv          # Windows
    .venv\Scripts\Activate.ps1      # Windows (PowerShell)
    # Linux/macOS: python3.12 -m venv .venv && source .venv/bin/activate
@@ -162,7 +162,7 @@ Tudo fica na pasta `treino/`. Este passo é opcional: o modelo já treinado est�
    ```
 
    Opções úteis: `--samples 20000` (desenhos por categoria) e `--epochs 15`.
-5. O treino cria a pasta `treino/saida/`. Copie os arquivos para o jogo:
+5. O treino cria a pasta `treino/saida/`. Copie os arquivos para o jogo (caminhos a partir de `src/`):
 
    | De `treino/saida/` | Para |
    |---|---|
@@ -170,35 +170,40 @@ Tudo fica na pasta `treino/`. Este passo é opcional: o modelo já treinado est�
    | `group1-shard1of1` | `public/assets/models/group1-shard1of1` |
    | `labels.json` | `src/labels.json` |
 
-6. Rode `npm start` de novo. O número de rodadas acompanha a quantidade de categorias.
+6. Rode `npm start` de novo (dentro de `src/`). O número de rodadas acompanha a quantidade de categorias.
 
 A **ordem** das categorias em `labels.json` precisa ser a mesma do treino. O script já gera o arquivo na ordem certa, então não edite à mão.
 
-## Estrutura do projeto
+## Estrutura do repositório
 
 ```
 .
-├── public/
-│   ├── assets/
-│   │   ├── models/          # modelo treinado (model.json + pesos)
-│   │   └── sounds/          # efeitos sonoros
-│   ├── mediapipe/           # rastreamento de mão (arquivos locais)
-│   └── index.html
-├── src/
-│   ├── components/SketchGame/
-│   │   ├── components/      # canvas, câmera, cartões de pergunta e resposta
-│   │   ├── hooks/           # rodadas, timer, desenho no ar, decisão da rodada
-│   │   ├── providers/       # contexto do jogo
-│   │   ├── utils/           # pré-processamento do desenho, rastreador de mão
-│   │   └── SketchGame.config.js   # tempo, mensagens e categorias
-│   ├── views/               # telas: início, jogo e resultado
-│   └── labels.json          # nomes das categorias (mesma ordem do modelo)
-├── treino/
-│   ├── train_quickdraw.py   # treina e exporta o modelo
-│   └── requirements.txt
-├── imgs/                    # prints e GIF usados neste README
-├── video/                   # vídeo demonstrativo (demonstracao.mp4)
-├── package.json
+├── .github/                     # modelos de issue e workflows do GitHub
+├── docs/                        # documentação do projeto
+├── presentation/                # materiais da apresentação
+├── src/                         # código do jogo
+│   ├── public/
+│   │   ├── assets/
+│   │   │   ├── models/          # modelo treinado (model.json + pesos)
+│   │   │   └── sounds/          # efeitos sonoros
+│   │   ├── mediapipe/           # rastreamento de mão (arquivos locais)
+│   │   └── index.html
+│   ├── src/
+│   │   ├── components/SketchGame/
+│   │   │   ├── components/      # canvas, câmera, cartões de pergunta e resposta
+│   │   │   ├── hooks/           # rodadas, timer, desenho no ar, decisão da rodada
+│   │   │   ├── providers/       # contexto do jogo
+│   │   │   ├── utils/           # pré-processamento do desenho, rastreador de mão
+│   │   │   └── SketchGame.config.js   # tempo, mensagens e categorias
+│   │   ├── views/               # telas: início, jogo e resultado
+│   │   └── labels.json          # nomes das categorias (mesma ordem do modelo)
+│   ├── treino/
+│   │   ├── train_quickdraw.py   # treina e exporta o modelo
+│   │   └── requirements.txt
+│   ├── imgs/                    # prints usados neste README
+│   ├── video/                   # vídeo demonstrativo (demonstracao.mp4)
+│   ├── package.json
+│   └── README.md
 └── README.md
 ```
 
@@ -206,100 +211,81 @@ A **ordem** das categorias em `labels.json` precisa ser a mesma do treino. O scr
 
 | Problema | O que fazer |
 |---|---|
-| `'cross-env' não é reconhecido` | Falta instalar as dependências. Rode `npm install`. |
+| `npm install` diz que não encontrou o `package.json` | Você está na raiz do repositório. Entre na pasta com `cd src`. |
+| `'cross-env' não é reconhecido` | Falta instalar as dependências. Rode `npm install` dentro de `src/`. |
 | `npm install` falha com `ERESOLVE` | Use `npm install --legacy-peer-deps`. |
-| Erro estranho de módulo ausente (por exemplo `isexe`) | Apague a pasta `node_modules` e rode `npm install` de novo. |
+| Erro estranho de módulo ausente (por exemplo `isexe`) | Apague a pasta `src/node_modules` e rode `npm install` de novo. |
 | Fica em "Iniciando a câmera..." | Permita a câmera no navegador. Sem câmera, use o mouse. |
 | Mostra categorias antigas ou não carrega o modelo | Atualize com **Ctrl+Shift+R** para limpar o cache. |
 | `pip install` não acha o TensorFlow | Use o Python 3.12 no ambiente virtual do treino. |
 
------------------------------------------
-Máquina testada - Lab 5 - 1199
+Máquina testada: Lab 5, sala 1199.
 
 ## Retorno do Feedback
 
-**Como incluir outro padrão de imagem, e mesmo se ele não for padrão do dataset**
+### Como incluir outro padrão de imagem, mesmo que ele não esteja no dataset
 
-Os nomes exibidos ficam em labels.json.
-Os pesos e classes reconhecidas ficam em model.json.
-Para incluir uma categoria já conhecida pelo modelo
-Adicione o nome na lista, na mesma posição correspondente ao índice previsto pelo modelo:
-[
-  "um pássaro",
-  "um livro",
-  "um carro",
-  "um gato",
-  "uma cadeira",
-  "uma flor",
-  "um avião",
-  "uma ovelha",
-  "um navio",
-  "um morango",
-  "um cachorro"
-]
+Os nomes exibidos no jogo ficam em `src/src/labels.json`. Os pesos e as classes reconhecidas ficam em `src/public/assets/models/model.json`.
 
-A comparação é feita pelo índice em useRoundDecider.js:
+A comparação é feita pelo índice, em `useRoundDecider.js`:
+
+```js
 labels[prediction[0]] === currentLabel
+```
 
-Portanto, no exemplo acima, o índice 10 do modelo deverá representar “um cachorro”.
+Ou seja, a posição de cada nome em `labels.json` precisa corresponder ao índice da mesma classe na saída do modelo. O modelo atual tem uma saída com **7 unidades** (`Dense(7)`), uma para cada categoria, com índices de 0 a 6. Por isso **não basta adicionar um nome ao JSON**: o modelo não tem uma oitava saída para ele.
 
-Porém, o modelo atual possui apenas:
-"dense": {
-  "units": 10
-}
-Isso significa que ele aceita apenas dez classes, de índices 0 a 9. Não basta adicionar o nome ao JSON.
+**Para incluir uma categoria que existe no Quick, Draw!:**
 
-Para incluir uma categoria que não existe na base
-É necessário treinar ou substituir o modelo:
+1. Adicione a categoria na lista `CATEGORIES` de `src/treino/train_quickdraw.py`.
+2. Treine de novo (veja [Treinar de novo ou trocar as categorias](#treinar-de-novo-ou-trocar-as-categorias)).
+3. Copie `model.json`, `group1-shard1of1` e `labels.json` gerados para as pastas do jogo.
 
-1.Preparar imagens da nova categoria, por exemplo várias imagens de cachorros.
-2.Treinar um novo modelo TensorFlow/Keras com 28 × 28 pixels e uma saída por categoria.
-3.Converter o modelo para TensorFlow.js.
-4.Substituir os arquivos dentro de public/assets/models/.
-5.Atualizar labels.json, mantendo exatamente a ordem das classes do treinamento.
-6.Alterar noRounds em SketchGame.config.js, se quiser disputar com todas as categorias.
+O script gera o `labels.json` já na ordem certa e o número de rodadas se ajusta sozinho.
 
-Também é importante que o vetor labels e o modelo tenham o mesmo tamanho.
+**Para incluir uma categoria que não existe no Quick, Draw!:**
 
------------------------------------------------------------------------------
+1. Reunir muitos desenhos da nova categoria, no mesmo estilo (traço preto em fundo branco).
+2. Adaptar o script de treino para ler essas imagens junto com as do Quick, Draw!.
+3. Treinar o modelo com entrada de 28×28 pixels e uma saída por categoria.
+4. Substituir os arquivos em `src/public/assets/models/` e atualizar `labels.json`, mantendo exatamente a ordem das classes do treino.
 
-**De onde as imagens vem?**
+O vetor `labels` e a saída do modelo precisam ter sempre o mesmo tamanho.
 
-Durante o jogo: o jogador desenha no canvas em Canvas.js. Cada desenho é capturado por canvas.current e enviado ao modelo.
-Durante o treinamento: o modelo foi treinado usando o conjunto de dados Google QuickDraw.
+---
 
-Em utils.js, o desenho é convertido em uma imagem de 28 × 28:
-tf.browser
-  .fromPixels(canvas.current)
-  .resizeNearestNeighbor([28, 28])
-  .mean(2)
-  .expandDims(2)
+### De onde vêm as imagens?
 
-O modelo no navegador foi criado a partir dessas imagens de treinamento e está armazenado em model.json.
+- **Durante o jogo:** o jogador desenha no canvas (`Canvas.js`). Ao fim da rodada, o desenho é reduzido para 28×28 pixels em tons de cinza, normalizado e enviado ao modelo (veja [Como o modelo foi treinado](#como-o-modelo-foi-treinado)).
+- **Durante o treinamento:** o modelo foi treinado com desenhos do conjunto de dados Google Quick, Draw!, redesenhados pelo script `src/treino/train_quickdraw.py` no mesmo formato usado pelo jogo.
 
 Portanto:
 
-O programa não baixa uma imagem pronta para cada questão.
-Ele mostra apenas o nome da categoria.
-O jogador cria uma imagem desenhando.
-A imagem atual é comparada com o modelo treinado.
-Para uma nova categoria que não existe no modelo, seria necessário coletar e utilizar novas imagens no treinamento. O projeto não contém essa base de dados ou um script de treinamento, apenas o modelo já convertido.
+- O programa não baixa uma imagem pronta para cada pergunta. Ele mostra apenas o nome da categoria.
+- O jogador cria a imagem desenhando.
+- O desenho é classificado pelo modelo treinado.
+- Para uma categoria nova, é preciso treinar o modelo de novo com desenhos dessa categoria.
 
--------------------------------------------------------------------------
+---
 
-**Qual a variável que dita a precisão minima dos desenhos**
+### Qual variável define a precisão mínima dos desenhos?
 
 Não existe uma variável que controle diretamente o quanto o desenho precisa ser preciso.
 
-Em useRoundDecider.js, o jogo utiliza apenas a classe com maior probabilidade:
-tf.argMax(prediction)
+Em `useRoundDecider.js`, o jogo usa apenas a classe com maior probabilidade:
 
-Depois, essa classe é comparada diretamente com o nome solicitado:
+```js
+tf.argMax(prediction)
+```
+
+Depois, essa classe é comparada com a categoria pedida:
+
+```js
 if (labels[prediction[0]] === currentLabel)
+```
 
 Ou seja:
 
-Não há threshold ou nível mínimo de confiança.
-Mesmo uma previsão fraca pode ser aceita.
-Qualquer classe com maior probabilidade vence.
-A precisão depende principalmente da qualidade do desenho e do modelo treinado.
+- Não há limite (threshold) mínimo de confiança.
+- Mesmo uma previsão com probabilidade baixa é aceita, desde que seja a maior entre as categorias.
+- A precisão depende principalmente da qualidade do desenho e do modelo treinado.
