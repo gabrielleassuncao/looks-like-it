@@ -291,3 +291,23 @@ Ou seja:
 - Não há limite (threshold) mínimo de confiança.
 - Mesmo uma previsão com probabilidade baixa é aceita, desde que seja a maior entre as categorias.
 - A precisão depende principalmente da qualidade do desenho e do modelo treinado.
+
+## Gesto para trocar de rodada
+
+### Motivação
+Antes, ao terminar o desenho antes do fim do tempo, era preciso tirar a mão do ar e apertar o botão **"Próxima →"** com o mouse. Isso quebrava a ideia de jogar só com a webcam. Por sugestão do professor, foi adicionado um gesto que faz essa troca de rodada sem tocar no mouse.
+
+### Como funciona
+- **Detecção** (`utils/gestures.js`): o joinha é reconhecido a partir dos 21 pontos da mão do MediaPipe Hands. Os quatro dedos precisam estar fechados e o polegar esticado, apontando para cima (até ~45° de inclinação) e acima das pontas dos outros dedos. Isso evita confundir com o punho fechado ou com os gestos de desenhar e mover.
+- **Tempo de espera** (`hooks/useAirDrawing.js`): o gesto só dispara depois de 1 segundo contínuo, para evitar acionamentos acidentais. A constante é `NEXT_MS`.
+- **Disparo único**: depois de acionado, o gesto precisa ser desfeito antes de valer de novo. Sem isso, continuar com o joinha levantado pularia também a rodada seguinte.
+- **Integração** (`GameRound.js`): o gesto chama o mesmo `roundDecider` do botão "Próxima →", então a pontuação, o placar e os sons são idênticos.
+
+### Arquivos alterados
+| Arquivo | Mudança |
+|---|---|
+| `utils/gestures.js` | novo: função `isThumbsUp` |
+| `hooks/useAirDrawing.js` | contagem de 1s, barra de progresso e trava de disparo único |
+| `components/GameRound/GameRound.js` | liga o gesto ao `roundDecider` |
+| `components/AirCam/AirCam.js` | legenda de gestos com o joinha |
+
