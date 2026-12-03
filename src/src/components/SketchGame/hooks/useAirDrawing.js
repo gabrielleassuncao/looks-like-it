@@ -4,17 +4,19 @@ import { useLocalStorage } from ".";
 import { handTracker } from "../utils/handTracker";
 import { GameSFX } from "../utils/sounds.js";
 import { clearCanvas } from "../components/Canvas";
+import { FINGERS, dist, extended, isThumbsUp } from "../utils/gestures";
 
 const MARGIN = 0.12;   // unused border of the camera view, so canvas edges are reachable
 const SMOOTH = 0.5;    // 0..1, higher = more responsive, lower = steadier
 const MIN_DIST = 3;    // px, ignore jitter smaller than this
 const CLEAR_MS = 1000; // hold an open palm this long to clear
-const FINGERS = [[8, 6], [12, 10], [16, 14], [20, 18]]; // [tip, pip] for index, middle, ring, pinky
+const NEXT_MS = 1000;  // hold a thumbs-up this long to submit the drawing and go to the next round
 
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const clamp01 = t => Math.min(1, Math.max(0, t));
-// finger is extended when its tip is farther from the wrist than its middle joint (works at any hand rotation)
-const extended = (lm, [tip, pip]) => dist(lm[tip], lm[0]) > dist(lm[pip], lm[0]);
+
+// Survives the per-round remount of GameRound: after a thumbs-up fires, the gesture must be
+// released once before it can fire again, otherwise holding it would skip the next round too.
+let nextNeedsRelease = false;
 
 function stroke(canvas, from, to) {
   const ctx = canvas.getContext("2d");
@@ -28,7 +30,7 @@ function stroke(canvas, from, to) {
   ctx.stroke();
 }
 
-function drawPreview(pv, video, lm, ratio) {
+function drawPreview(pv, video, lm, ratio, nextProgress = 0) {
   if (!pv) return;
   const c = pv.getContext("2d");
   const W = pv.width, H = pv.height;
@@ -44,10 +46,18 @@ function drawPreview(pv, video, lm, ratio) {
     c.fillStyle = "#F9F6F0";
     lm.forEach(p => { c.beginPath(); c.arc(p.x * W, p.y * H, 3, 0, 7); c.fill(); });
   }
+
+  // thumbs-up progress bar (the canvas is mirrored by CSS, so it is drawn from the right to fill from the left)
+  if (nextProgress > 0) {
+    c.fillStyle = "#81B29A";
+    c.fillRect(W - W * nextProgress, H - 8, W * nextProgress, 8);
+  }
 }
 
 // Draw in the air:  1 finger = draw | 2 fingers = move without drawing | open palm (1s) = clear
-export const useAirDrawing = ({ canvasRef, cursorRef, previewRef }) => {
+//                   thumbs-up (1s) = submit the drawing and go to the next round (same as the "Próxima" button)
+// onNextRef.current is the function to call for the thumbs-up (a ref, because the subscription below is created once).
+export const useAirDrawing = ({ canvasRef, cursorRef, previewRef, onNextRef }) => {
   const [ soundOn ] = useLocalStorage("soundOn");
   const [ status, setStatus ] = useState(handTracker.isReady() ? "ready" : "loading"); // loading | ready | error
 
@@ -56,11 +66,30 @@ export const useAirDrawing = ({ canvasRef, cursorRef, previewRef }) => {
     let pen = null;        // last point drawn
     let smooth = null;     // smoothed fingertip, in canvas px
     let palmSince = null;
+    let thumbSince = null;
 
     const unsubscribe = handTracker.subscribe((results, video) => {
       const lm = results.multiHandLandmarks && results.multiHandLandmarks[0];
       const ratio = video.videoWidth / video.videoHeight || 4 / 3;
-      drawPreview(previewRef.current, video, lm, ratio);
+
+      // thumbs-up -> next round, after being held for NEXT_MS
+      let nextProgress = 0;
+      if (lm && isThumbsUp(lm)) {
+        if (!nextNeedsRelease) {
+          const now = Date.now();
+          if (thumbSince === null) thumbSince = now;
+          nextProgress = Math.min(1, (now - thumbSince) / NEXT_MS);
+          if (nextProgress >= 1) {
+            nextNeedsRelease = true; // once per gesture
+            thumbSince = null;
+            if (onNextRef && onNextRef.current) onNextRef.current();
+          }
+        }
+      } else {
+        thumbSince = null;
+        nextNeedsRelease = false;
+      }
+      drawPreview(previewRef.current, video, lm, ratio, nextProgress);
 
       const canvas = canvasRef.current;
       const cursor = cursorRef.current;
