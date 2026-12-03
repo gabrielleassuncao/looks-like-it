@@ -24,7 +24,8 @@ export const GameRound = ({ index, currentLabel, timeLimit }) => {
   // hand tracking: fingertip draws on the canvas; cursor + camera preview are drawn imperatively
   const cursorRef = useRef(null);
   const previewRef = useRef(null);
-  const { status: camStatus } = useAirDrawing({ canvasRef, cursorRef, previewRef });
+  const nextRef = useRef(null); // thumbs-up gesture calls this (same action as the "Próxima" button)
+  const { status: camStatus } = useAirDrawing({ canvasRef, cursorRef, previewRef, onNextRef: nextRef });
 
   // this is set to true when typing animation is complete:
   // reset upon each round, as previous round sets it to `true`
@@ -40,6 +41,7 @@ export const GameRound = ({ index, currentLabel, timeLimit }) => {
     }
   );
   const { roundDecider, isGameOver } = useRoundDecider({ currentLabel, canvasRef, stopTimer });
+  nextRef.current = roundDecider;
 
   // if game rounds are over, go to the next round
   const renderRedirect = () => {
